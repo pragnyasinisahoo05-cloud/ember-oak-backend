@@ -8,13 +8,20 @@ connectDB();
 
 const app = express();
 
-app.use(cors({ origin: process.env.FRONTEND_URL || '*', credentials: true }));
+// ── CORS — allow all origins (fixes Netlify → Render requests) ──
+app.use(cors({
+  origin: '*',
+  methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
+  allowedHeaders: ['Content-Type','Authorization'],
+}));
+app.options('*', cors()); // handle preflight for all routes
+
 app.use(express.json());
 app.use(morgan('dev'));
 
 // ── Routes ────────────────────────────────────────────
 app.use('/api/auth',         require('./routes/auth'));
-app.use('/api/menu',         require('./routes/menu'));          // ← NEW
+app.use('/api/menu',         require('./routes/menu'));
 app.use('/api/reservations', require('./routes/reservations'));
 app.use('/api/orders',       require('./routes/orders'));
 app.use('/api/admin',        require('./routes/admin'));
